@@ -6,3 +6,9 @@ id = "qqiZfIBzD3sP_ISia-O2J"
 uri = "file://CHANGES.md"
 type = "text"
 title = "What Mark Did — Migration to Replit"
+
+[[outputs]]
+id = "SFAr-ED_EkLacNgPBmQP5"
+uri = "file://README.md"
+type = "text"
+title = "Portfolio OS — README"
