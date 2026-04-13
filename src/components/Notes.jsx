@@ -6,7 +6,7 @@ export default function Notes() {
 
   // Fetch data from Express backend when app opens
   useEffect(() => {
-    fetch('http://localhost:5001/api/notes')
+    fetch('https://os-backend-sp84.onrender.com/api/notes')
       .then(res => res.json())
       .then(data => {
         setNote(data.text);
@@ -21,7 +21,7 @@ export default function Notes() {
     
     setStatus('Saving...');
     const timer = setTimeout(() => {
-      fetch('http://localhost:5001/api/notes', {
+      fetch('https://os-backend-sp84.onrender.com/api/notes', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ text: note })

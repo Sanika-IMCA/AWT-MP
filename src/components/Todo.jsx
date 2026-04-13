@@ -6,7 +6,7 @@ export default function Todo() {
 
   // Fetch tasks
   useEffect(() => {
-    fetch('http://localhost:5001/api/todos')
+    fetch('https://os-backend-sp84.onrender.com/api/todos')
       .then(res => res.json())
       .then(data => setTasks(data))
       .catch(err => console.error(err));
@@ -16,7 +16,7 @@ export default function Todo() {
   const addTask = (e) => {
     e.preventDefault();
     if (!newTask.trim()) return;
-    fetch('http://localhost:5001/api/todos', {
+    fetch('https://os-backend-sp84.onrender.com/api/todos', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ task: newTask })
@@ -30,7 +30,7 @@ export default function Todo() {
 
   // Toggle completion
   const toggleTask = (id) => {
-    fetch(`http://localhost:5001/api/todos/${id}`, { method: 'PUT' })
+    fetch(`https://os-backend-sp84.onrender.com/api/todos/${id}`, { method: 'PUT' })
       .then(res => res.json())
       .then(updatedTask => {
         setTasks(tasks.map(t => t._id === id ? updatedTask : t));
@@ -39,7 +39,7 @@ export default function Todo() {
 
   // Delete task
   const deleteTask = (id) => {
-    fetch(`http://localhost:5001/api/todos/${id}`, { method: 'DELETE' })
+    fetch(`https://os-backend-sp84.onrender.com/api/todos/${id}`, { method: 'DELETE' })
       .then(() => setTasks(tasks.filter(t => t._id !== id)));
   };
 
