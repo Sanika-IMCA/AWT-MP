@@ -31,7 +31,11 @@ export default function MultiplayerCursors() {
         }
       });
 
+      let lastPublish = 0;
       const handleMouseMove = (e) => {
+        const now = Date.now();
+        if (now - lastPublish < 50) return;
+        lastPublish = now;
         channel.publish('cursor-move', {
           id: MY_ID,
           x: e.clientX,
