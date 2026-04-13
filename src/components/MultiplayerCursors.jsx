@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import * as Ably from 'ably';
 
 const MY_ID = Math.random().toString(36).substring(2, 9);
 const MY_COLOR = `hsl(${Math.floor(Math.random() * 360)}, 100%, 50%)`;
@@ -8,55 +7,58 @@ export default function MultiplayerCursors() {
   const [cursors, setCursors] = useState({});
 
   useEffect(() => {
-    // 1. Connect to Ably
-    const ably = new Ably.Realtime(import.meta.env.VITE_ABLY_KEY);
-    const channel = ably.channels.get('os-multiplayer');
+    const ablyKey = import.meta.env.VITE_ABLY_KEY;
+    if (!ablyKey) return;
 
-    // 2. Subscribe to other people's movements
-    channel.subscribe('cursor-move', (message) => {
-      if (message.data.id !== MY_ID) {
-        setCursors((prev) => ({
-          ...prev,
-          [message.data.id]: {
-            x: message.data.x,
-            y: message.data.y,
-            color: message.data.color,
-            lastUpdate: Date.now(),
-          },
-        }));
-      }
-    });
+    let ably;
+    let channel;
 
-    // 3. Track our mouse
-    const handleMouseMove = (e) => {
-      // Send coordinates directly to the channel
-      channel.publish('cursor-move', {
-        id: MY_ID,
-        x: e.clientX,
-        y: e.clientY,
-        color: MY_COLOR
+    import('ably').then(({ default: Ably }) => {
+      ably = new Ably.Realtime(ablyKey);
+      channel = ably.channels.get('os-multiplayer');
+
+      channel.subscribe('cursor-move', (message) => {
+        if (message.data.id !== MY_ID) {
+          setCursors((prev) => ({
+            ...prev,
+            [message.data.id]: {
+              x: message.data.x,
+              y: message.data.y,
+              color: message.data.color,
+              lastUpdate: Date.now(),
+            },
+          }));
+        }
       });
-    };
 
-    window.addEventListener('mousemove', handleMouseMove);
-
-    // 4. Cleanup old ghosts (if they stop moving for 5 seconds)
-    const interval = setInterval(() => {
-      const now = Date.now();
-      setCursors(prev => {
-        const next = { ...prev };
-        Object.keys(next).forEach(id => {
-          if (now - next[id].lastUpdate > 5000) delete next[id];
+      const handleMouseMove = (e) => {
+        channel.publish('cursor-move', {
+          id: MY_ID,
+          x: e.clientX,
+          y: e.clientY,
+          color: MY_COLOR
         });
-        return next;
-      });
-    }, 2000);
+      };
 
-    return () => {
-      window.removeEventListener('mousemove', handleMouseMove);
-      ably.close();
-      clearInterval(interval);
-    };
+      window.addEventListener('mousemove', handleMouseMove);
+
+      const interval = setInterval(() => {
+        const now = Date.now();
+        setCursors(prev => {
+          const next = { ...prev };
+          Object.keys(next).forEach(id => {
+            if (now - next[id].lastUpdate > 5000) delete next[id];
+          });
+          return next;
+        });
+      }, 2000);
+
+      return () => {
+        window.removeEventListener('mousemove', handleMouseMove);
+        ably.close();
+        clearInterval(interval);
+      };
+    }).catch(console.error);
   }, []);
 
   return (

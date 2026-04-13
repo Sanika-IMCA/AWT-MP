@@ -4,19 +4,17 @@ export default function Todo() {
   const [tasks, setTasks] = useState([]);
   const [newTask, setNewTask] = useState('');
 
-  // Fetch tasks
   useEffect(() => {
-    fetch('https://os-backend-sp84.onrender.com/api/todos')
+    fetch('/api/todos')
       .then(res => res.json())
       .then(data => setTasks(data))
       .catch(err => console.error(err));
   }, []);
 
-  // Add task
   const addTask = (e) => {
     e.preventDefault();
     if (!newTask.trim()) return;
-    fetch('https://os-backend-sp84.onrender.com/api/todos', {
+    fetch('/api/todos', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ task: newTask })
@@ -28,19 +26,17 @@ export default function Todo() {
     });
   };
 
-  // Toggle completion
   const toggleTask = (id) => {
-    fetch(`https://os-backend-sp84.onrender.com/api/todos/${id}`, { method: 'PUT' })
+    fetch(`/api/todos/${id}`, { method: 'PUT' })
       .then(res => res.json())
       .then(updatedTask => {
-        setTasks(tasks.map(t => t._id === id ? updatedTask : t));
+        setTasks(tasks.map(t => t.id === id ? updatedTask : t));
       });
   };
 
-  // Delete task
   const deleteTask = (id) => {
-    fetch(`https://os-backend-sp84.onrender.com/api/todos/${id}`, { method: 'DELETE' })
-      .then(() => setTasks(tasks.filter(t => t._id !== id)));
+    fetch(`/api/todos/${id}`, { method: 'DELETE' })
+      .then(() => setTasks(tasks.filter(t => t.id !== id)));
   };
 
   return (
@@ -64,12 +60,12 @@ export default function Todo() {
 
       <div className="flex-1 overflow-y-auto custom-scrollbar space-y-2 pr-2">
         {tasks.map((task) => (
-          <div key={task._id} className="flex items-center justify-between bg-[#181825]/40 border border-white/5 p-3 rounded-xl group hover:border-white/10 transition-colors">
+          <div key={task.id} className="flex items-center justify-between bg-[#181825]/40 border border-white/5 p-3 rounded-xl group hover:border-white/10 transition-colors">
             <div className="flex items-center gap-3">
               <input 
                 type="checkbox" 
                 checked={task.completed}
-                onChange={() => toggleTask(task._id)}
+                onChange={() => toggleTask(task.id)}
                 className="w-4 h-4 accent-indigo-500 cursor-pointer"
               />
               <span className={`text-sm ${task.completed ? 'text-gray-500 line-through' : 'text-gray-200'}`}>
@@ -77,7 +73,7 @@ export default function Todo() {
               </span>
             </div>
             <button 
-              onClick={() => deleteTask(task._id)}
+              onClick={() => deleteTask(task.id)}
               className="text-red-400/50 hover:text-red-400 text-xs font-bold opacity-0 group-hover:opacity-100 transition-all"
             >
               ✕

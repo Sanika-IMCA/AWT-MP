@@ -1,20 +1,22 @@
 import React, { useState, useEffect } from 'react';
-import { supabase } from '../supabaseClient';
 
 export default function StickyNotes() {
   const [note, setNote] = useState('LOADING...');
 
   useEffect(() => {
-    const fetchNote = async () => {
-      const { data } = await supabase.from('global_config').select('value').eq('id', 'shared_note').single();
-      if (data) setNote(data.value);
-    };
-    fetchNote();
+    fetch('/api/sticky')
+      .then(res => res.json())
+      .then(data => setNote(data.value || ''))
+      .catch(() => setNote(''));
   }, []);
 
-  const saveNote = async (val) => {
+  const saveNote = (val) => {
     setNote(val);
-    await supabase.from('global_config').upsert({ id: 'shared_note', value: val });
+    fetch('/api/sticky', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ value: val })
+    }).catch(console.error);
   };
 
   return (

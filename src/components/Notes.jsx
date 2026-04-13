@@ -4,9 +4,8 @@ export default function Notes() {
   const [note, setNote] = useState('Loading securely from database...');
   const [status, setStatus] = useState('Connecting...');
 
-  // Fetch data from Express backend when app opens
   useEffect(() => {
-    fetch('https://os-backend-sp84.onrender.com/api/notes')
+    fetch('/api/notes')
       .then(res => res.json())
       .then(data => {
         setNote(data.text);
@@ -15,20 +14,19 @@ export default function Notes() {
       .catch(() => setStatus('Offline mode'));
   }, []);
 
-  // Save data to Express backend when typing stops (Debounced)
   useEffect(() => {
     if (status === 'Connecting...') return;
     
     setStatus('Saving...');
     const timer = setTimeout(() => {
-      fetch('https://os-backend-sp84.onrender.com/api/notes', {
+      fetch('/api/notes', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ text: note })
       })
-      .then(() => setStatus('Saved to MongoDB'))
+      .then(() => setStatus('Saved ✓'))
       .catch(() => setStatus('Save failed'));
-    }, 1000); // Waits 1 second after you stop typing to save
+    }, 1000);
 
     return () => clearTimeout(timer);
   }, [note]);
