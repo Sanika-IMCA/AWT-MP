@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "qqiZfIBzD3sP_ISia-O2J"
+uri = "file://CHANGES.md"
+type = "text"
+title = "What Mark Did — Migration to Replit"
